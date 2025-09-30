@@ -53,15 +53,16 @@ export default function DappPage() {
   const [checkHash, setCheckHash] = useState("");
 
   const { address, isConnected } = useAccount();
-  const { isAuthenticated } = useAuth();
-  const contractAddress = "0x843E3ffaf094294a520690cBe4dD5aC123851b92";
+  // const { isAuthenticated } = useAuth();
+  // const contractAddress = "0x843E3ffaf094294a520690cBe4dD5aC123851b92";
+  const romeCA = "0x4EF4dD0984804Ac794487884f13c53902d15B391";
 
   const { writeContractAsync, isPending } = useWriteContract();
 
   const {
     data: submissions,
   } = useReadContract({
-    address: contractAddress,
+    address: romeCA,
     abi: abi,
     functionName: "getDetailedSubmissionsByAuthor",
     args: address ? [address] : undefined,
@@ -94,16 +95,16 @@ export default function DappPage() {
         alert("Please connect your wallet first");
         return;
       }
-      if (!isAuthenticated) {
-        alert("Please authenticate first");
-        return;
-      }
+      // if (!isAuthenticated) {
+      //   alert("Please authenticate first");
+      //   return;
+      // }
       const hashValue = keccak256(toUtf8Bytes(content));
       setHash(hashValue);
       console.log("Generated hash:", hashValue);
 
       const txHash = await writeContractAsync({
-        address: contractAddress,
+        address: romeCA,
         abi: abi,
         functionName: "registerWork",
         args: [hashValue],
@@ -128,7 +129,7 @@ export default function DappPage() {
   };
 
   const { refetch: refetchHashStatus } = useReadContract({
-    address: contractAddress,
+    address: romeCA,
     abi: abi,
     functionName: "checkIfRegistered",
     args: checkHash ? [checkHash] : undefined,
@@ -250,7 +251,7 @@ export default function DappPage() {
               </div>
               <div className="flex items-center gap-3">
                 <ConnectButton />
-                <CampModal />
+                {/* <CampModal /> */}
               </div>
             </div>
           </div>
@@ -472,7 +473,7 @@ export default function DappPage() {
 
             <div className="space-y-6">
               <Card className="border-white/60 bg-white/90 shadow-xl backdrop-blur-xl hover:shadow-2xl transition-all duration-300">
-                {isAuthenticated ? (
+                {isConnected ? (
                   <>
                     <CardHeader className="pb-4">
                       <CardTitle className="text-lg font-bold text-gray-900">
